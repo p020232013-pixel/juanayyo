@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talpa Sabor & Descanso - Interfaz Unificada</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* 1. Estilos Globales y Layout */
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif; /* Fuente actualizada a Arial */
+            background-color: #f0f0f5;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app-screen {
+            width: 100%;
+            max-width: 440px; /* Simulación de móvil */
+            background-color: #fff;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 2. Encabezado */
+        header {
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-products { background-color: #8b0000; } /* Vino/Dulces */
+        .header-hotels { background-color: #4db6ac; }    /* Turquesa/Hoteles */
+
+        header .left-icons, header .right-icons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        header .icon {
+            font-size: 1.5em;
+            cursor: pointer;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .header-logo {
+            height: 30px; /* Tamaño del logo */
+            width: auto;
+            border-radius: 5px;
+            vertical-align: middle;
+            margin-right: 5px;
+        }
+
+        /* Nuevo estilo para la imagen del logo, si se usa una */
+        #header-logo-img {
+            height: 30px; 
+            width: auto;
+            border-radius: 5px;
+            vertical-align: middle;
+            margin-right: 5px;
+        }
+        
+        .header-title-container {
+            display: flex;
+            align-items: center;
+            text-align: left;
+        }
+        .header-title-container span {
+            flex-shrink: 0; 
+        }
+
+        .content {
+            padding: 20px;
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-bottom: 70px;
+        }
+
+        /* Ocultar contenido de pantallas */
+        .screen-content { display: none; }
+        .screen-content.active { display: block; }
+        
+        /* 3. Estilos de Botones Principales */
+        .module-button {
+            display: block;
+            width: 100%;
+            padding: 25px 20px;
+            margin-bottom: 25px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #ffffff;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .module-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .products-button { background-color: #e57373; }
+        .hotels-button { background-color: #4db6ac; }
+
+        /* 4. Barra de Navegación Inferior (Global) */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #fff;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15);
+            padding: 10px 0;
+            display: flex;
+            justify-content: space-around;
+            max-width: 440px;
+            margin: 0 auto;
+            z-index: 20;
+        }
+
+        .nav-item {
+            color: #616161;
+            font-size: 0.8em;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .nav-item.active { color: #8b0000; }
+        .nav-item:hover { color: #8b0000; }
+
+        /* 5. Estilos de Listas y Tarjetas */
+        h2 { color: #333; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; }
+        
+        .romeria-card, .hotel-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .romeria-card:hover, .hotel-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .romeria-info, .hotel-info { flex-grow: 1; padding-right: 10px; }
+        .romeria-info h3 { margin: 0 0 5px 0; color: #8b0000; }
+        .hotel-info h3 { margin: 0 0 5px 0; color: #4db6ac; }
+        
+        .romeria-card img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; margin-right: 15px; }
+        .hotel-card img.main-img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; margin-right: 0; margin-bottom: 10px; }
+
+        .location-btn {
+            background-color: #007bff;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            margin-top: 10px;
+            flex-shrink: 0; 
+            transition: background-color 0.2s;
+        }
+        
+        .location-btn:hover {
+            background-color: #0056b3;
+        }
+        
+        .location-btn i { margin-right: 5px; font-size: 1em; }
+
+        /* Productos */
+        .product-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            border: 1px solid #f0f0f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .product-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .product-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 5px; margin-right: 10px; }
+        .product-item-details { flex-grow: 1; }
+        .product-item-details h4 { margin: 0; font-size: 1em; color: #333; }
+        .product-item-price { font-weight: bold; color: #008000; }
+
+        /* Habitaciones */
+        .room-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .room-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .room-card img { width: 100px; height: 80px; object-fit: cover; border-radius: 8px; margin-right: 15px; }
+        .room-details { flex-grow: 1; }
+        .room-details h4 { margin: 0 0 5px 0; color: #333; }
+        .room-price-info { text-align: right; }
+        .room-price-info .price { font-size: 1.2em; font-weight: bold; color: #008000; }
+        .reserve-btn { 
+            background-color: #4db6ac; 
+            color: white; 
+            padding: 8px 15px; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            margin-top: 5px;
+            transition: background-color 0.2s;
+        }
+        
+        .reserve-btn:hover {
+            background-color: #3a8a82;
+        }
+
+        .primary-btn { 
+            color: white; 
+            padding: 15px; 
+            border: none; 
+            border-radius: 10px; 
+            width: 100%; 
+            font-size: 1.2em; 
+            font-weight: bold; 
+            cursor: pointer; 
+            margin-top: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .products-btn { background-color: #e57373; }
+        .hotels-btn { background-color: #4db6ac; }
+
+        /* Formularios */
+        .search-form input, .search-form select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        /* Confirmación */
+        .confirmation-box {
+            text-align: center;
+            padding: 30px 20px;
+            border: 2px solid #8b0000;
+            border-radius: 15px;
+            background-color: #fff8f8;
+        }
+        .confirmation-box i {
+            font-size: 4em;
+            color: #8b0000;
+            margin-bottom: 20px;
+        }
+
+        /* QR Code placeholder */
+        .qr-code {
+            margin: 20px auto;
+            width: 150px;
+            height: 150px;
+            background-color: #ddd;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            color: #666;
+        }
+        
+        /* Categorías de productos */
+        .product-category {
+            margin-top: 30px;
+        }
+        
+        .product-category h3 {
+            color: #8b0000;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        
+        /* Dirección de romería */
+        .romeria-address {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* Estrellas de calificación */
+        .rating {
+            color: #ffc107;
+            margin: 5px 0;
+        }
+
+        /* Nuevos estilos para funcionalidad offline */
+        .offline-guide {
+            background-color: #f8f9fa;
+            border: 2px solid #4db6ac;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .direction-step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #4db6ac;
+        }
+        
+        .step-number {
+            background: #4db6ac;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex-grow: 1;
+        }
+        
+        .landmark {
+            font-weight: bold;
+            color: #8b0000;
+        }
+        
+        .distance {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .offline-map {
+            width: 100%;
+            height: 200px;
+            background: #e9ecef;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #666;
+        }
+        
+        .offline-badge {
+            background: #ffc107;
+            color: #856404;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+        
+        /* Estilo para la nueva imagen de inicio */
+        .splash-image {
+            width: 100%;
+            height: auto;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-screen">
+        
+        <header id="app-header" class="header-products">
+            <div class="left-icons">
+                <i class="fas fa-arrow-left icon" onclick="goBack()"></i>
+            </div>
+            <div class="header-title-container">
+                <img id="header-logo-img" class="header-logo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Logo de la Aplicación" style="display: none;">
+                <i class="fas fa-mountain header-logo" id="default-header-icon" style="font-size: 1.8em;"></i> 
+                <span id="header-title">Talpa Sabor & Descanso</span>
+            </div>
+            <div class="right-icons">
+                <i class="fas fa-language icon" onclick="toggleLanguage()" title="Cambiar Idioma"></i>
+                <i class="fas fa-shopping-cart icon" onclick="showScreen('carrito')"></i>
+                <i class="fas fa-wifi-slash icon" id="offline-indicator" style="display: none;" title="Modo Sin Conexión"></i>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <div id="dashboard" class="screen-content active">
+                <h1 id="comerciomix-title" style="color: #8b0000; font-size: 2em; text-align: center;">COMERCIOMIX</h1>
+                
+                <div id="logo-uploader-container" style="text-align: center; margin-bottom: 30px; padding: 15px; border: 2px dashed #ddd; border-radius: 10px;">
+                    <p id="logo-uploader-text" style="font-weight: bold; color: #666;">Selecciona tu Logo (Comerciomix)</p>
+                    <img id="dashboard-logo-preview" src="Logo de comerciomix.jpg" alt="Logo Comerciomix" class="splash-image" style="max-width: 100%; height: auto; display: block; margin: 10px auto;">
+                    <input type="file" id="logo-uploader-input" accept="image/*" onchange="previewDashboardLogo(event)" style="display: block; margin: 10px auto;">
+                    <p style="font-size: 0.8em; color: #999;">El logo cargado se guardará en tu navegador.</p>
+                </div>
+                <p style="color: #666; text-align: center; margin-bottom: 40px; font-family: Arial, sans-serif;" id="slogan">"Tu Tour Gastronómico y De Compras En Talpa, En Una Sola App"</p>
+                <div style="text-align: center; font-style: italic; color: #4db6ac; margin-bottom: 30px;" id="current-language">Idioma: Español</div>
+
+                <a href="#" class="module-button products-button" onclick="showScreen('catalogo')">
+                    <i class="fas fa-shopping-basket"></i> Comprar Productos Locales
+                </a>
+
+                <a href="#" class="module-button hotels-button" onclick="showScreen('busqueda-hoteles')">
+                    <i class="fas fa-hotel"></i> Reservar Hoteles
+                </a>
+            </div>
+
+            <div id="catalogo" class="screen-content">
+                <h2>Elige tu Romería</h2>
+                
+                <div class="romeria-card" onclick="showRomeriasProducts('el-milagro')">
+                    <img src="https://cdn.empresasenmexico.net/IMG/mx/83251_1.jpg" alt="Logo Rollería El Milagro">
+                    <div class="romeria-info">
+                        <h3>Rollería El Milagro</h3>
+                        <p>Especialidad: Rollos de guayaba tradicional y rompope.</p>
+                        <div class="romeria-address">Benito Juárez 12, Centro</div>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Rolleria+El+Milagro+Benito+Juarez+12+Centro+Talpa+de+Allende+Jalisco" target="_blank" class="location-btn" id="location-el-milagro">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ubicación</span>
+                    </a>
+                </div>
+
+                <div class="romeria-card" onclick="showRomeriasProducts('los-sanchez')">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRYkhyhSJxTX0r3Kq-bAKaErNV4NnKLFjVBoQ&s" alt="Logo Rollería Los Sánchez">
+                    <div class="romeria-info">
+                        <h3>Rollería Los Sánchez</h3>
+                        <p>Especialidad: Rollos rellenos de leche quemada y tejocote.</p>
+                        <div class="romeria-address">Independencia 61, Centro</div>
+                        <div class="rating">⭐⭐⭐⭐</div>
+                    </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Rolleria+Los+Sanchez+Independencia+61+Centro+Talpa+de+Allende+Jalisco" target="_blank" class="location-btn" id="location-los-sanchez">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ubicación</span>
+                    </a>
+                </div>
+            </div>
+
+            <div id="romeria-products-view" class="screen-content">
+                <h2 id="romeria-products-title">Productos de...</h2>
+                
+                <div class="product-category">
+                    <h3>Rollos de Guayaba</h3>
+                    <div class="product-item" onclick="showProductDetail('rollo-tradicional')">
+                        <img src="https://i.pinimg.com/originals/fd/bd/6c/fdbd6cdf926e5844ced66b9d775b53c9.jpg" alt="Rollo Tradicional">
+                        <div class="product-item-details">
+                            <h4>Rollo de Guayaba Tradicional</h4>
+                            <p>Fresco y auténtico sabor a guayaba.</p>
+                        </div>
+                        <span class="product-item-price" id="price-rollo-tradicional">$80 MXN</span>
+                    </div>
+                    <div class="product-item" onclick="showProductDetail('rollo-leche')">
+                        <img src="https://gourmetdemexico.com.mx/wp-content/uploads/2023/09/rollo-de-guayaba3-1024x678.jpg" alt="Rollo Leche Quemada">
+                        <div class="product-item-details">
+                            <h4>Rollo Relleno de Leche Quemada</h4>
+                            <p>La combinación perfecta de dulce y cremoso.</p>
+                        </div>
+                        <span class="product-item-price" id="price-rollo-leche">$95 MXN</span>
+                    </div>
+                    <div class="product-item" onclick="showProductDetail('rollo-cajeta')">
+                        <img src="https://milrecetas.net/wp-content/uploads/2017/06/rollo-de-cajeta-03-700x394.jpeg" alt="Rollo Cajeta">
+                        <div class="product-item-details">
+                            <h4>Rollo de Cajeta</h4>
+                            <p>Delicioso rollo relleno de cajeta artesanal.</p>
+                        </div>
+                        <span class="product-item-price" id="price-rollo-cajeta">$100 MXN</span>
+                    </div>
+                    <div class="product-item" onclick="showProductDetail('rollo-pina')">
+                        <img src="https://cdn0.recetasgratis.net/es/posts/9/3/2/rollo_de_guayaba_estilo_monterrey_12239_orig.jpg" alt="Rollo Piña">
+                        <div class="product-item-details">
+                            <h4>Rollo de Piña</h4>
+                            <p>Exquisito rollo con relleno de piña caramelizada.</p>
+                        </div>
+                        <span class="product-item-price" id="price-rollo-pina">$90 MXN</span>
+                    </div>
+                </div>
+                
+                <div class="product-category">
+                    <h3>Licores y Dulces</h3>
+                    <div class="product-item" onclick="showProductDetail('rompope')">
+                        <img src="https://i5.walmartimages.com.mx/gr/images/product-images/img_large/00750104370140L.jpg?odnHeight=612&odnWidth=612&odnBg=FFFFFF" alt="Rompope">
+                        <div class="product-item-details">
+                            <h4>Rompope Artesanal (1 Litro)</h4>
+                            <p>Con la receta secreta de la casa, sabor nuez.</p>
+                        </div>
+                        <span class="product-item-price" id="price-rompope">$180 MXN</span>
+                    </div>
+                    <div class="product-item" onclick="showProductDetail('cocadas')">
+                        <img src="https://tse1.mm.bing.net/th/id/OIP.apM4iq2dfYxClbboDUnQmwHaEK?pid=ImgDetMain" alt="Cocadas">
+                        <div class="product-item-details">
+                            <h4>Cocadas Tradicionales (Paquete)</h4>
+                            <p>Dulce de coco suave, recién horneado.</p>
+                        </div>
+                        <span class="product-item-price" id="price-cocadas">$60 MXN</span>
+                    </div>
+                    <div class="product-item" onclick="showProductDetail('ate-membrillo')">
+                        <img src="https://th.bing.com/th/id/R.30a4a97bd7bdce425a80f9a60f2eb215?rik=j9xos%2fsJU1U8Yw&pid=ImgRaw&r=0" alt="Ate de Membrillo">
+                        <div class="product-item-details">
+                            <h4>Ate de Membrillo (200g)</h4>
+                            <p>Un clásico dulce de fruta, ideal para acompañar queso.</p>
+                        </div>
+                        <span class="product-item-price" id="price-ate-membrillo">$70 MXN</span>
+                    </div>
+                    <div class="product-item" onclick="showProductDetail('dulce-tejocote')">
+                        <img src="https://dulceriaruiz.com/wp-content/uploads/2023/01/JALEA-DE-TEJOCOTE-GRANDE-AMARILLA.png" alt="Dulce de Tejocote">
+                        <div class="product-item-details">
+                            <h4>Dulce de Tejocote (200g)</h4>
+                            <p>Dulce tradicional de tejocote, sabor único.</p>
+                        </div>
+                        <span class="product-item-price" id="price-dulce-tejocote">$75 MXN</span>
+                    </div>
+                </div>
+
+                <div class="product-category">
+                    <h3>Especialidades de la Casa</h3>
+                    <div class="product-item" onclick="showProductDetail('cajeta-artesanal')">
+                        <img src="https://tse1.mm.bing.net/th/id/OIP.CIiTtpHZjJv7ci8D4hm3dAHaEc?cb=ucfimg2ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Cajeta Artesanal">
+                        <div class="product-item-details">
+                            <h4>Cajeta Artesanal (500g)</h4>
+                            <p>Deliciosa cajeta de leche de cabra, elaborada tradicionalmente.</p>
+                        </div>
+                        <span class="product-item-price" id="price-cajeta-artesanal">$120 MXN</span>
+                    </div>
+                    <div class="product-item" onclick="showProductDetail('mermelada-guayaba')">
+                        <img src="https://tse4.mm.bing.net/th/id/OIP.Xg5D6V8_meZobk0HiSmeCQHaE8?cb=ucfimg2ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Mermelada de Guayaba">
+                        <div class="product-item-details">
+                            <h4>Mermelada de Guayaba (250g)</h4>
+                            <p>Mermelada casera con el auténtico sabor de la guayaba.</p>
+                        </div>
+                        <span class="product-item-price" id="price-mermelada-guayaba">$65 MXN</span>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; text-align: center;">
+                    <a id="romeria-location-btn" href="#" target="_blank" class="location-btn" style="display: inline-flex; padding: 12px 20px; font-size: 1em;">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ver Ubicación en Mapa</span>
+                    </a>
+                </div>
+            </div>
+
+            <div id="producto-detalle" class="screen-content">
+                <img id="product-detail-img" src="https://i.pinimg.com/originals/fd/bd/6c/fdbd6cdf926e5844ced66b9d775b53c9.jpg" alt="Rollo de Guayaba" style="width: 100%; border-radius: 10px; margin-bottom: 20px;">
+                
+                <h3 id="product-detail-name" style="font-size: 1.5em; color: #8b0000; margin-top: 0;">Rollo de Guayaba Tradicional</h3>
+                <p id="product-detail-desc">Fresco y auténtico sabor a guayaba, directamente de la Romería.</p>
+
+                <div style="border: 1px solid #f0f0f0; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                    <label style="font-weight: bold; display: block;">Tamaño / Peso</label>
+                    <select id="size" onchange="updateProductPrice()">
+                        <option value="s">Pequeño (250g) - $80 MXN</option>
+                        <option value="m" selected>Mediano (500g) - $150 MXN</option>
+                        <option value="l">Grande (1kg) - $280 MXN</option>
+                    </select>
+                    
+                    <label style="font-weight: bold; display: block; margin-top: 15px;">Cantidad</label>
+                    <input type="number" id="quantity" value="1" min="1" style="width: 50px; display: block;" onchange="updateProductPrice()">
+                </div>
+                
+                <div class="price-display" id="product-detail-price-display">Precio Total Estimado: *$150 MXN*</div>
+                
+                <button class="primary-btn products-btn" onclick="showScreen('carrito')">
+                    <i class="fas fa-cart-plus"></i> Añadir al Carrito
+                </button>
+            </div>
+
+            <div id="carrito" class="screen-content">
+                <h2>🛒 Resumen y Pago</h2>
+
+                <div style="border: 1px solid #ddd; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                    <h4 style="margin: 0;">2 ítems de Rollería El Milagro</h4>
+                    <p style="font-size: 0.9em;">Total Productos: $480 MXN</p>
+                </div>
+                
+                <h3 style="color: #8b0000;">Modo de Entrega</h3>
+                <div style="border: 2px solid #e57373; border-radius: 10px; padding: 15px; margin-bottom: 15px;">
+                    <label><input type="radio" name="delivery" checked> *Apartar y Recoger* (Rollería El Milagro)</label>
+                    <input type="datetime-local" value="2025-11-16T15:00" style="margin-top: 10px;">
+                </div>
+                
+                <div style="border: 1px solid #ddd; border-radius: 10px; padding: 15px; margin-bottom: 20px;">
+                    <label><input type="radio" name="delivery"> Envío a Domicilio</label>
+                </div>
+
+                <div style="text-align: center; font-size: 1.3em; font-weight: bold;">
+                    Total Final: $480 MXN
+                </div>
+                
+                <button class="primary-btn products-btn" onclick="showScreen('confirmacion-compra')">
+                    Continuar y Pagar con Tarjeta en Línea
+                </button>
+            </div>
+            
+            <div id="confirmacion-compra" class="screen-content">
+                <div class="confirmation-box">
+                    <i class="fas fa-check-circle"></i>
+                    <h2>¡Pedido Confirmado!</h2>
+                    <p>Tu pedido *#12345* ha sido aprobado.</p>
+                    <h3 style="color: #8b0000;">Muestra este código al recoger:</h3>
+                    <div class="qr-code">
+                        [CÓDIGO QR]
+                    </div>
+                    <p style="font-size: 0.9em;">*Recoger 16/Nov a las 3:00 PM* en Rollería El Milagro</p>
+                </div>
+            </div>
+
+            <div id="busqueda-hoteles" class="screen-content">
+                <h2>🔍 Define tu Estancia</h2>
+                <div class="search-form">
+                    <input type="date" value="2025-12-24">
+                    <input type="date" value="2025-12-26">
+                    <input type="number" placeholder="No. de Adultos" value="2" min="1">
+                    <select>
+                        <option>Cercano al Santuario</option>
+                        <option>Centro Histórico</option>
+                        <option>Económico</option>
+                    </select>
+                </div>
+                <button class="primary-btn hotels-btn" onclick="showScreen('resultados-hoteles')">
+                    Buscar Hoteles
+                </button>
+            </div>
+
+            <div id="resultados-hoteles" class="screen-content">
+                <h2>⭐ Hoteles Disponibles (5 Resultados)</h2>
+                
+                <div class="hotel-card" onclick="showHotelDetails('diamante')">
+                    <img class="main-img" src="https://www.hospedarme.com.mx/wp-content/uploads/2019/07/hotel-diamante-hoteles-en-talpa-de-allende.jpg" alt="Hotel Diamante">
+                    <div class="hotel-info">
+                        <h3>Hotel Diamante</h3>
+                        <div class="rating">⭐⭐⭐⭐</div>
+                        <p style="font-weight: bold;">Desde $750 MXN / Noche</p>
+                        <p style="font-size: 0.9em;"><i class="fas fa-wifi"></i> <i class="fas fa-parking"></i></p>
+                    </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Diamante+Talpa+de+Allende+Jalisco" target="_blank" class="location-btn">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ubicación</span>
+                    </a>
+                </div>
+
+                <div class="hotel-card" onclick="showHotelDetails('parroquia')">
+                    <img class="main-img" src="https://tse1.explicit.bing.net/th/id/OIP.pYG6gCxMn1p6j9a9exYrWAHaDf?pid=ImgDetMain" alt="Hotel La Parroquia">
+                    <div class="hotel-info">
+                        <h3>Hotel La Parroquia</h3>
+                        <div class="rating">⭐⭐⭐</div>
+                        <p style="font-weight: bold;">Desde $480 MXN / Noche (Opción Económica)</p>
+                        <p style="font-size: 0.9em;"><i class="fas fa-wifi"></i></p>
+                    </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Hotel+La+Parroquia+Talpa+de+Allende+Jalisco" target="_blank" class="location-btn">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ubicación</span>
+                    </a>
+                </div>
+                
+                <div class="hotel-card" onclick="showHotelDetails('san-jose')">
+                    <img class="main-img" src="https://tse3.mm.bing.net/th/id/OIP.TSGRDvWnFAZLTUvcwoGu0QHaFj?pid=ImgDetMain" alt="Hotel San José">
+                    <div class="hotel-info">
+                        <h3>Hotel San José <span class="offline-badge">Guía Offline</span></h3>
+                        <div class="rating">⭐⭐⭐⭐</div>
+                        <p style="font-weight: bold;">Desde $1,200 MXN / Noche</p>
+                        <p style="font-size: 0.9em;"><i class="fas fa-wifi"></i> <i class="fas fa-bath"></i></p>
+                    </div>
+                    <a href="#" onclick="showOfflineGuide(event, 'hotel-sanjose')" class="location-btn" id="location-san-jose">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ubicación</span>
+                    </a>
+                </div>
+            </div>
+
+            <div id="hotel-detalle" class="screen-content">
+                <img id="hotel-detail-img" src="https://www.hospedarme.com.mx/wp-content/uploads/2019/07/hotel-diamante-hoteles-en-talpa-de-allende.jpg" alt="Hotel Diamante" style="width: 100%; border-radius: 10px; margin-bottom: 20px;">
+                
+                <h3 id="hotel-detail-name" style="font-size: 1.5em; color: #4db6ac; margin-top: 0;">Hotel Diamante</h3>
+                <p id="hotel-detail-desc">El hotel más elegante y cómodo de Talpa, a 2 minutos del Santuario.</p>
+                <div class="rating" id="hotel-detail-rating">⭐⭐⭐⭐</div>
+                
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <a id="hotel-location-btn" href="#" target="_blank" class="location-btn" style="display: inline-flex; padding: 12px 20px; font-size: 1em; background-color: #4db6ac;">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ver Ubicación en Mapa</span>
+                    </a>
+                </div>
+
+                <h3 style="color: #4db6ac;">Habitaciones Disponibles</h3>
+                <div id="room-list-container">
+                </div>
+            </div>
+
+            <div id="reserva-huesped" class="screen-content">
+                <h2>✅ Completa tu Reserva</h2>
+                <div style="background-color: #f0fafa; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                    *Hotel Diamante* | Hab. Doble Lujo<br> Check-in: 24 Dic. | Total por 2 Noches: $3,000 MXN
+                </div>
+                <h3 style="color: #4db6ac;">Datos del Huésped</h3>
+                <form>
+                    <input type="text" placeholder="Nombre Completo del Huésped" required style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    <input type="email" placeholder="Correo Electrónico" required style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    <input type="tel" placeholder="Teléfono de Contacto" required style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                </form>
+                <h3 style="color: #4db6ac; margin-top: 30px;"><i class="fas fa-credit-card"></i> Pago en Línea</h3>
+                <p>Se requiere un *30% de anticipo ($900 MXN)* para confirmar la reserva en línea.</p>
+                <button class="primary-btn hotels-btn" onclick="showScreen('confirmacion-hotel')">
+                    Pagar Anticipo con Tarjeta ($900 MXN)
+                </button>
+            </div>
+
+            <div id="confirmacion-hotel" class="screen-content">
+                <div class="confirmation-box" style="background-color: #f0fafa; border-color: #4db6ac;">
+                    <i class="fas fa-calendar-check" style="color: #4db6ac;"></i>
+                    <h2>¡Reserva Exitosa!</h2>
+                    <p>Tu habitación ha sido bloqueada. *Número de Confirmación: R78901*.</p>
+                    <p style="font-size: 0.9em;">*Hotel Diamante*. Habitación Doble Lujo. Check-in: 24/Dic.</p>
+                    <p style="margin-top: 15px;">Revisa tu email para el comprobante de pago.</p>
+                </div>
+            </div>
+
+            <div id="guia-offline" class="screen-content">
+                <h2>🗺️ Guía Sin Internet</h2>
+                <p>Estas instrucciones funcionan sin conexión a internet.</p>
+                <div class="search-form">
+                    <select id="destino-select" onchange="mostrarGuiaDestino()">
+                        <option value="">Selecciona tu destino</option>
+                        <option value="el-milagro">Rollería El Milagro</option>
+                        <option value="los-sanchez">Rollería Los Sánchez</option>
+                        <option value="santuario">Santuario de Talpa</option>
+                        <option value="plaza">Plaza Principal</option>
+                        <option value="hotel-diamante">Hotel Diamante</option>
+                        <option value="hotel-parroquia">Hotel La Parroquia</option>
+                        <option value="hotel-sanjose">Hotel San José</option>
+                    </select>
+                </div>
+                
+                <div id="offline-guide-map" class="offline-map">
+                    <i class="fas fa-map-marker-alt" style="font-size: 2em; margin-bottom: 10px;"></i>
+                    <p>Mapa no disponible sin conexión.</p>
+                    <p>Sigue las instrucciones detalladas a continuación.</p>
+                </div>
+                
+                <div id="offline-guide-content">
+                    <div class="offline-guide">
+                        Selecciona un destino en el menú superior para ver la guía paso a paso.
+                    </div>
+                </div>
+                
+            </div>
+            
+            <div id="perfil" class="screen-content">
+                <h2>👤 Mi Perfil</h2>
+                <p>Configuración de la cuenta, historial de pedidos y reservas.</p>
+                <div style="border: 1px solid #ddd; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                    <h4>Datos Personales</h4>
+                    <p><strong>Nombre:</strong> Juan Pérez</p>
+                    <p><strong>Email:</strong> juan.perez@ejemplo.com</p>
+                </div>
+                <div style="border: 1px solid #ddd; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                    <h4>Últimos Pedidos</h4>
+                    <p>#12345 - Rollería El Milagro - $480 MXN (Recogido)</p>
+                    <p>#12344 - Rollería Los Sánchez - $250 MXN (Entregado)</p>
+                </div>
+                <button class="primary-btn products-btn" style="background-color: #6c757d;">Cerrar Sesión</button>
+            </div>
+            
+        </div> <div class="nav-bar">
+            <a class="nav-item active" id="nav-home" onclick="showScreen('dashboard')">
+                <i class="fas fa-home"></i>
+                <span>Inicio</span>
+            </a>
+            <a class="nav-item" id="nav-products" onclick="showScreen('catalogo')">
+                <i class="fas fa-store"></i>
+                <span>Productos</span>
+            </a>
+            <a class="nav-item" id="nav-hoteles" onclick="showScreen('busqueda-hoteles')">
+                <i class="fas fa-bed"></i>
+                <span>Hoteles</span>
+            </a>
+            <a class="nav-item" id="nav-guide" onclick="showScreen('guia-offline')">
+                <i class="fas fa-map-marked-alt"></i>
+                <span>Guía</span>
+            </a>
+            <a class="nav-item" id="nav-profile" onclick="showScreen('perfil')">
+                <i class="fas fa-user"></i>
+                <span>Perfil</span>
+            </a>
+        </div>
+        
+    </div> <script>
+        // --- CONSTANTES ---
+        const ROLLO_TRADICIONAL_IMG = 'https://i.pinimg.com/originals/fd/bd/6c/fdbd6cdf926e5844ced66b9d775b53c9.jpg';
+        const ROLLO_LECHE_IMG = 'https://gourmetdemexico.com.mx/wp-content/uploads/2023/09/rollo-de-guayaba3-1024x678.jpg';
+        const ROLLO_CAJETA_IMG = 'https://milrecetas.net/wp-content/uploads/2017/06/rollo-de-cajeta-03-700x394.jpeg';
+        const ROLLO_PINA_IMG = 'https://cdn0.recetasgratis.net/es/posts/9/3/2/rollo_de_guayaba_estilo_monterrey_12239_orig.jpg';
+        const ROMPOPE_IMG = 'https://i5.walmartimages.com.mx/gr/images/product-images/img_large/00750104370140L.jpg?odnHeight=612&odnWidth=612&odnBg=FFFFFF';
+        const COCADAS_IMG = 'https://tse1.mm.bing.net/th/id/OIP.apM4iq2dfYxClbboDUnQmwHaEK?pid=ImgDetMain';
+        const ATE_MEMBRILLO_IMG = 'https://th.bing.com/th/id/R.30a4a97bd7bdce425a80f9a60f2eb215?rik=j9xos%2fsJU1U8Yw&pid=ImgRaw&r=0';
+        const DULCE_TEJOCOTE_IMG = 'https://dulceriaruiz.com/wp-content/uploads/2023/01/JALEA-DE-TEJOCOTE-GRANDE-AMARILLA.png';
+        const CAJETA_ARTESANAL_IMG = 'https://tse1.mm.bing.net/th/id/OIP.CIiTtpHZjJv7ci8D4hm3dAHaEc?cb=ucfimg2ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3';
+        const MERMELADA_GUAYABA_IMG = 'https://tse4.mm.bing.net/th/id/OIP.Xg5D6V8_meZobk0HiSmeCQHaE8?cb=ucfimg2ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3';
+
+        // --- DATA DE LA APP ---
+        const productData = {
+            'el-milagro': {
+                name: 'Rollería El Milagro',
+                address: 'Benito Juárez 12, Centro',
+                mapUrl: 'https://www.google.com/maps/search/?api=1&query=Rolleria+El+Milagro+Benito+Juarez+12+Centro+Talpa+de+Allende+Jalisco',
+                prices: {
+                    'rollo-tradicional': 130, 'rollo-leche': 150, 'rollo-cajeta': 175, 'rollo-pina': 160,
+                    'rompope': 200, 'cocadas': 65, 'ate-membrillo': 70, 'dulce-tejocote': 75,
+                    'cajeta-artesanal': 120, 'mermelada-guayaba': 65
+                }
+            },
+            'los-sanchez': {
+                name: 'Rollería Los Sánchez',
+                address: 'Independencia 61, Centro',
+                mapUrl: 'https://www.google.com/maps/search/?api=1&query=Rolleria+Los+Sanchez+Independencia+61+Centro+Talpa+de+Allende+Jalisco',
+                prices: {
+                    'rollo-tradicional': 140, 'rollo-leche': 160, 'rollo-cajeta': 170, 'rollo-pina': 150,
+                    'rompope': 180, 'cocadas': 55, 'ate-membrillo': 65, 'dulce-tejocote': 70,
+                    'cajeta-artesanal': 110, 'mermelada-guayaba': 60
+                }
+            }
+        };
+
+        const hotelData = {
+            'diamante': { 
+                name: 'Hotel Diamante', 
+                img: 'https://www.hospedarme.com.mx/wp-content/uploads/2019/07/hotel-diamante-hoteles-en-talpa-de-allende.jpg',
+                mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hotel+Diamante+Talpa+de+Allende+Jalisco',
+                rooms: [
+                    { type: 'Habitación Sencilla Económica', desc: '1 cama matrimonial. 2 personas.', price: 750, img: 'https://tse3.mm.bing.net/th/id/OIP.TSGRDvWnFAZLTUvcwoGu0QHaFj?pid=ImgDetMain' },
+                    { type: 'Habitación Doble Premium', desc: '2 camas matrimoniales. Capacidad 4 personas.', price: 1500, img: 'https://cdn.easy-rez.com/production/hotels/0eeceb31127623357230dd155f5130d3/medium/image-13.jpg' }
+                ],
+                description: 'El hotel más elegante y cómodo de Talpa, a 2 minutos del Santuario.'
+            },
+            'parroquia': { 
+                name: 'Hotel La Parroquia', 
+                img: 'https://tse1.explicit.bing.net/th/id/OIP.pYG6gCxMn1p6j9a9exYrWAHaDf?pid=ImgDetMain',
+                mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hotel+La+Parroquia+Talpa+de+Allende+Jalisco',
+                rooms: [
+                    { type: 'Habitación Sencilla', desc: '1 cama matrimonial. 2 personas.', price: 480, img: 'https://tse1.mm.bing.net/th/id/OIP.pYG6gCxMn1p6j9a9exYrWAHaDf?pid=ImgDetMain' },
+                    { type: 'Habitación Familiar', desc: '1 cama matrimonial y 1 individual. 3 personas.', price: 700, img: 'https://tse2.mm.bing.net/th/id/OIP.gB_k8wX6iX2z4x-fJ2Z_gQHaFj?pid=ImgDetMain' }
+                ],
+                description: 'Opción económica y funcional, ideal para el peregrino.'
+            },
+            'san-jose': {
+                name: 'Hotel San José',
+                img: 'https://tse3.mm.bing.net/th/id/OIP.TSGRDvWnFAZLTUvcwoGu0QHaFj?pid=ImgDetMain',
+                mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hotel+Providencia+Talpa+de+Allende+Jalisco',
+                rooms: [
+                    { type: 'Suite de Lujo', desc: '1 cama King size y jacuzzi. 2 personas.', price: 2000, img: 'https://tse4.mm.bing.net/th/id/OIP.vH7j0-yXvJ9gQ0K6yW0QdwHaE7?pid=ImgDetMain' }
+                ],
+                description: 'Un hotel boutique con servicio personalizado y atención de primera. Recomendado.'
+            }
+        };
+
+        const guiasDestinos = {
+            'el-milagro': {
+                nombre: 'Rollería El Milagro',
+                direccion: 'Benito Juárez 12, Centro',
+                desdePlaza: [
+                    { paso: 'Desde la Plaza Principal, camina hacia el norte por Calle Hidalgo', distancia: '100 metros' },
+                    { paso: 'Gira a la derecha en Calle Hidalgo', distancia: '70 metros' },
+                    { paso: 'Gira a la izquierda en Calle Benito Juárez', distancia: '30 metros' },
+                    { paso: 'Destino a tu derecha', distancia: '20 metros' }
+                ],
+                referencias: ['Farmacia Guadalajara', 'Tienda de abarrotes "La Económica"', 'Color amarillo en fachada']
+            },
+            'los-sanchez': {
+                nombre: 'Rollería Los Sánchez',
+                direccion: 'Independencia 61, Centro',
+                desdePlaza: [
+                    { paso: 'Desde la Plaza Principal, camina hacia el este por Calle Independencia', distancia: '80 metros' },
+                    { paso: 'La Rollería Los Sánchez estará a tu izquierda', distancia: '60 metros', referencia: 'Esquina con Calle Morelos' }
+                ],
+                referencias: ['Esquina con Calle Morelos', 'Frente a la panadería', 'Letrero rojo grande']
+            },
+            'santuario': {
+                nombre: 'Santuario de Talpa',
+                direccion: 'Plaza Principal S/N',
+                desdePlaza: [
+                    { paso: 'Estás en la Plaza Principal', distancia: '0 metros' },
+                    { paso: 'El Santuario se encuentra en el lado este de la plaza', distancia: '30 metros' }
+                ],
+                referencias: ['Edificio blanco con campanarios', 'Plaza principal', 'Árboles grandes alrededor']
+            },
+            'plaza': {
+                nombre: 'Plaza Principal',
+                direccion: 'Centro de Talpa',
+                referencias: ['Kiosko central', 'Jardines', 'Banquitas', 'Vendedores locales']
+            },
+            'hotel-diamante': {
+                nombre: 'Hotel Diamante',
+                direccion: 'Calle Hidalgo 45, Centro',
+                desdePlaza: [
+                    { paso: 'Desde la Plaza Principal, camina hacia el norte por Calle Hidalgo', distancia: '120 metros' },
+                    { paso: 'El Hotel Diamante estará a tu izquierda', distancia: '100 metros', referencia: 'Después de la tienda de souvenirs' }
+                ],
+                referencias: ['Fachada color beige', 'Letrero iluminado', 'Estacionamiento propio']
+            },
+            'hotel-parroquia': {
+                nombre: 'Hotel La Parroquia',
+                direccion: 'Independencia 25, Centro',
+                desdePlaza: [
+                    { paso: 'Desde la Plaza Principal, camina hacia el oeste por Calle Independencia', distancia: '30 metros' },
+                    { paso: 'El Hotel La Parroquia estará a tu derecha', distancia: '50 metros', referencia: 'Junto a la nevería' }
+                ],
+                referencias: ['Fachada de ladrillo rojo', 'Junto a la nevería', 'Ventanas de madera']
+            },
+            'hotel-sanjose': {
+                nombre: 'Hotel San José',
+                direccion: 'Privada Madero 10',
+                desdePlaza: [
+                    { paso: 'Desde la Plaza Principal, camina hacia el sur por Calle Madero', distancia: '150 metros' },
+                    { paso: 'Gira a la izquierda en la Privada Madero', distancia: '50 metros' },
+                    { paso: 'El Hotel San José estará a tu derecha', distancia: '20 metros' }
+                ],
+                referencias: ['Cerca del mercado de artesanías', 'Portón de madera grande', 'Fachada blanca']
+            }
+        };
+
+        // --- Mapeo de traducciones ---
+        const textMap = {
+            'es': {
+                'header-title-app': 'Talpa Sabor & Descanso',
+                'comerciomix-title': 'COMERCIOMIX',
+                'slogan': '"Tu Tour Gastronómico y De Compras En Talpa, En Una Sola App"',
+                'lang-display': 'Idioma: Español',
+                'btn-products': 'Comprar Productos Locales',
+                'btn-hotels': 'Reservar Hoteles',
+                'screen-title-dashboard': 'Talpa Sabor & Descanso',
+                'screen-title-catalogo': 'Comprar Productos Locales',
+                'screen-title-romeria-products-view': 'Ver Productos',
+                'screen-title-producto-detalle': 'Personalizar Pedido',
+                'screen-title-carrito': 'Checkout y Pago',
+                'screen-title-confirmacion-compra': 'Compra Finalizada',
+                'screen-title-busqueda-hoteles': 'Reservar Hoteles',
+                'screen-title-resultados-hoteles': 'Hoteles Disponibles',
+                'screen-title-hotel-detalle': 'Detalles del Hotel',
+                'screen-title-reserva-huesped': 'Datos de Reserva',
+                'screen-title-confirmacion-hotel': 'Reserva Finalizada',
+                'screen-title-guia-offline': 'Guía Sin Internet',
+                'screen-title-perfil': 'Mi Perfil',
+                'logo-uploader-text': 'Selecciona tu Logo (Comerciomix)',
+                'location-text': 'Ubicación'
+            },
+            'en': {
+                'header-title-app': 'Talpa Flavor & Rest',
+                'comerciomix-title': 'COMERCIOMIX',
+                'slogan': '"Your Gastronomic and Shopping Tour in Talpa, in a Single App"',
+                'lang-display': 'Language: English',
+                'btn-products': 'Buy Local Products',
+                'btn-hotels': 'Book Hotels',
+                'screen-title-dashboard': 'Talpa Flavor & Rest',
+                'screen-title-catalogo': 'Buy Local Products',
+                'screen-title-romeria-products-view': 'View Products',
+                'screen-title-producto-detalle': 'Customize Order',
+                'screen-title-carrito': 'Checkout and Payment',
+                'screen-title-confirmacion-compra': 'Purchase Completed',
+                'screen-title-busqueda-hoteles': 'Book Hotels',
+                'screen-title-resultados-hoteles': 'Available Hotels',
+                'screen-title-hotel-detalle': 'Hotel Details',
+                'screen-title-reserva-huesped': 'Reservation Details',
+                'screen-title-confirmacion-hotel': 'Reservation Completed',
+                'screen-title-guia-offline': 'Offline Guide',
+                'screen-title-perfil': 'My Profile',
+                'logo-uploader-text': 'Select your Logo (Comerciomix)',
+                'location-text': 'Location'
+            }
+        };
+
+        // --- ESTRUCTURA DE PANTALLAS (Actualizada con claves de traducción) ---
+        const screens = {
+            'dashboard': { title: textMap.es['screen-title-dashboard'], headerClass: 'header-products' },
+            'catalogo': { title: textMap.es['screen-title-catalogo'], headerClass: 'header-products' },
+            'romeria-products-view': { title: textMap.es['screen-title-romeria-products-view'], headerClass: 'header-products' },
+            'producto-detalle': { title: textMap.es['screen-title-producto-detalle'], headerClass: 'header-products' },
+            'carrito': { title: textMap.es['screen-title-carrito'], headerClass: 'header-products' },
+            'confirmacion-compra': { title: textMap.es['screen-title-confirmacion-compra'], headerClass: 'header-products' },
+            'busqueda-hoteles': { title: textMap.es['screen-title-busqueda-hoteles'], headerClass: 'header-hotels' },
+            'resultados-hoteles': { title: textMap.es['screen-title-resultados-hoteles'], headerClass: 'header-hotels' },
+            'hotel-detalle': { title: textMap.es['screen-title-hotel-detalle'], headerClass: 'header-hotels' },
+            'reserva-huesped': { title: textMap.es['screen-title-reserva-huesped'], headerClass: 'header-hotels' },
+            'confirmacion-hotel': { title: textMap.es['screen-title-confirmacion-hotel'], headerClass: 'header-hotels' },
+            'guia-offline': { title: textMap.es['screen-title-guia-offline'], headerClass: 'header-products' },
+            'perfil': { title: textMap.es['screen-title-perfil'], headerClass: 'header-products' }
+        };
+
+        let historyStack = ['dashboard'];
+        let currentRomeriId = 'el-milagro'; // Romería actual seleccionada
+        let currentLang = 'es'; 
+
+        // --- FUNCIÓN PARA LOGO PERSISTENTE EN CABECERA ---
+        function updateHeaderLogo(url) {
+            const imgElement = document.getElementById('header-logo-img');
+            const iconElement = document.getElementById('default-header-icon');
+            if (url && url !== 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7') {
+                imgElement.src = url;
+                imgElement.style.display = 'inline';
+                iconElement.style.display = 'none';
+                localStorage.setItem('headerLogoUrl', url);
+            } else {
+                imgElement.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+                imgElement.style.display = 'none';
+                iconElement.style.display = 'inline';
+                localStorage.removeItem('headerLogoUrl');
+            }
+        }
+
+        // --- FUNCIÓN PARA CARGAR LOGO EN DASHBOARD ---
+        function previewDashboardLogo(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imgElement = document.getElementById('dashboard-logo-preview');
+                    imgElement.src = e.target.result;
+                    // Guardar la imagen en Local Storage para persistencia
+                    localStorage.setItem('dashboardLogoDataURL', e.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Función para cargar el logo guardado al iniciar
+        function loadDashboardLogo() {
+            const savedLogo = localStorage.getItem('dashboardLogoDataURL');
+            const imgElement = document.getElementById('dashboard-logo-preview');
+            if (savedLogo) {
+                imgElement.src = savedLogo;
+            }
+        }
+        
+        // --- FUNCIÓN DE TRADUCCIÓN COMPLETA ---
+        function translateApp(lang) {
+            const translations = textMap[lang];
+            
+            // 1. Header Title (Usa el título traducido de la pantalla actual)
+            const currentScreenId = historyStack[historyStack.length - 1];
+            const screenKey = 'screen-title-' + currentScreenId.replace(/-/g, '_'); 
+            document.getElementById('header-title').textContent = translations[screenKey] || translations['header-title-app'];
+
+            // 2. Dashboard texts
+            if (document.getElementById('comerciomix-title')) {
+                document.getElementById('comerciomix-title').textContent = translations['comerciomix-title'];
+            }
+            if (document.getElementById('slogan')) {
+                document.getElementById('slogan').textContent = translations['slogan'];
+            }
+            if (document.getElementById('logo-uploader-text')) {
+                document.getElementById('logo-uploader-text').textContent = translations['logo-uploader-text'];
+            }
+
+            // 3. Language Display
+            document.getElementById('current-language').textContent = translations['lang-display'];
+
+            // 4. Buttons (Módulos)
+            const buttons = document.querySelectorAll('.module-button');
+            if (buttons[0]) {
+                // Actualiza el texto junto al icono
+                buttons[0].querySelector('i').nextSibling.textContent = ' ' + translations['btn-products'];
+            }
+            if (buttons[1]) {
+                buttons[1].querySelector('i').nextSibling.textContent = ' ' + translations['btn-hotels'];
+            }
+            
+            // 5. Location buttons (text inside the span)
+            document.querySelectorAll('.location-text').forEach(span => {
+                span.textContent = translations['location-text'];
+            });
+
+            // 6. Update the screens object titles for future navigation
+            Object.keys(screens).forEach(screenId => {
+                const key = 'screen-title-' + screenId.replace(/-/g, '_');
+                screens[screenId].title = translations[key] || translations['header-title-app'];
+            });
+
+            // Actualizar lang del HTML
+            document.documentElement.lang = lang;
+        }
+        
+        function toggleLanguage() {
+            if (currentLang === 'es') {
+                currentLang = 'en';
+                translateApp('en');
+                alert('Language changed to English (Simulation).');
+            } else {
+                currentLang = 'es';
+                translateApp('es');
+                alert('Idioma cambiado a Español (Simulación).');
+            }
+        }
+        
+        // --- NAVEGACIÓN Y VISTAS (Las funciones showScreen, goBack, etc., se mantienen, solo se ajusta el uso de 'screens') ---
+        function goBack() {
+            if (historyStack.length > 1) {
+                historyStack.pop(); // Quita la pantalla actual
+                const prevScreenId = historyStack[historyStack.length - 1];
+                showScreen(prevScreenId, true); // Muestra la anterior (sin agregar al historial)
+            }
+        }
+
+        function showScreen(screenId, isBack = false) {
+            // Asegura que no se duplique el estado en el historial si no es un "goBack"
+            if (!isBack && historyStack[historyStack.length - 1] !== screenId) {
+                historyStack.push(screenId);
+            } else if (isBack) {
+                 // Si es un back, el historyStack ya se actualizó en goBack()
+            } else {
+                // Si la pantalla es la misma y no es back, no hacer nada o simplemente asegurarse de que esté activa
+            }
+            
+            // Oculta todas las pantallas
+            document.querySelectorAll('.screen-content').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Muestra la pantalla solicitada
+            const targetScreen = document.getElementById(screenId);
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+            } else {
+                console.error(`Error: Pantalla con ID '${screenId}' no encontrada.`);
+                return;
+            }
+
+            // Actualiza la cabecera
+            const header = document.getElementById('app-header');
+            const info = screens[screenId] || screens['dashboard'];
+            
+            // El título se toma del objeto 'screens' que fue traducido en translateApp
+            document.getElementById('header-title').textContent = info.title; 
+            
+            header.classList.remove('header-products', 'header-hotels');
+            header.classList.add(info.headerClass);
+
+            // Actualiza la barra de navegación inferior
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            if (screenId.includes('hotel') || screenId.includes('reserva') || screenId.includes('resultados') || screenId.includes('busqueda')) {
+                document.getElementById('nav-hoteles').classList.add('active');
+            } else if (screenId.includes('catalogo') || screenId.includes('romeria') || screenId.includes('producto') || screenId.includes('carrito') || screenId.includes('confirmacion-compra')) {
+                document.getElementById('nav-products').classList.add('active');
+            } else if (screenId === 'guia-offline') {
+                document.getElementById('nav-guide').classList.add('active');
+            } else if (screenId === 'perfil') {
+                document.getElementById('nav-profile').classList.add('active');
+            } else { // dashboard
+                document.getElementById('nav-home').classList.add('active');
+            }
+        }
+        
+        function showRomeriasProducts(romeriaId) {
+            currentRomeriId = romeriaId;
+            const data = productData[romeriaId];
+            
+            if (!data) {
+                console.error(`Romería con ID ${romeriaId} no encontrada.`);
+                alert(`Error al cargar la romería ${romeriaId}.`);
+                return;
+            }
+            
+            // 1. Título y nombre
+            const romeriaProductsTitle = document.getElementById('romeria-products-title');
+            const translatedBaseTitle = currentLang === 'es' ? 'Productos de' : 'Products from';
+            romeriaProductsTitle.textContent = `${translatedBaseTitle} ${data.name}`;
+
+            // 2. Precios
+            // *IMPORTANTE*: Asegurar que todos los IDs existan en el HTML
+            try {
+                document.getElementById('price-rollo-tradicional').textContent = `$${data.prices['rollo-tradicional']} MXN`;
+                document.getElementById('price-rollo-leche').textContent = `$${data.prices['rollo-leche']} MXN`;
+                document.getElementById('price-rollo-cajeta').textContent = `$${data.prices['rollo-cajeta']} MXN`;
+                document.getElementById('price-rollo-pina').textContent = `$${data.prices['rollo-pina']} MXN`;
+                document.getElementById('price-rompope').textContent = `$${data.prices['rompope']} MXN`;
+                document.getElementById('price-cocadas').textContent = `$${data.prices['cocadas']} MXN`;
+                document.getElementById('price-ate-membrillo').textContent = `$${data.prices['ate-membrillo']} MXN`;
+                document.getElementById('price-dulce-tejocote').textContent = `$${data.prices['dulce-tejocote']} MXN`;
+                document.getElementById('price-cajeta-artesanal').textContent = `$${data.prices['cajeta-artesanal']} MXN`;
+                document.getElementById('price-mermelada-guayaba').textContent = `$${data.prices['mermelada-guayaba']} MXN`;
+            } catch (e) {
+                console.error("Error al actualizar precios:", e);
+            }
+
+            // 3. Actualizar el botón de ubicación en la vista de productos
+            const locationBtn = document.getElementById('romeria-location-btn');
+            if (locationBtn) {
+                locationBtn.href = data.mapUrl;
+            }
+            
+            showScreen('romeria-products-view');
+        }
+
+        function showProductDetail(productId) {
+            const data = productData[currentRomeriId].prices;
+            let priceBase = data['rollo-tradicional'];
+            let productDetails = {};
+
+            // Definición de detalles basada en el ID del producto
+            if (productId === 'rollo-tradicional') {
+                productDetails.name = currentLang === 'es' ? 'Rollo de Guayaba Tradicional' : 'Traditional Guava Roll';
+                productDetails.desc = currentLang === 'es' ? 'Fresco y auténtico sabor a guayaba, directamente de la Romería.' : 'Fresh and authentic guava flavor, directly from the Romeria shop.';
+                productDetails.img = ROLLO_TRADICIONAL_IMG;
+                priceBase = data[productId];
+            } else if (productId === 'rollo-leche') {
+                productDetails.name = currentLang === 'es' ? 'Rollo Relleno de Leche Quemada' : 'Burned Milk Filled Roll';
+                productDetails.desc = currentLang === 'es' ? 'La combinación perfecta de dulce y cremoso.' : 'The perfect combination of sweet and creamy.';
+                productDetails.img = ROLLO_LECHE_IMG;
+                priceBase = data[productId];
+            } else if (productId === 'rollo-cajeta') {
+                productDetails.name = currentLang === 'es' ? 'Rollo de Cajeta' : 'Cajeta Roll';
+                productDetails.desc = currentLang === 'es' ? 'Delicioso rollo relleno de cajeta artesanal.' : 'Delicious roll filled with artisanal cajeta.';
+                productDetails.img = ROLLO_CAJETA_IMG;
+                priceBase = data[productId];
+            } else if (productId === 'rollo-pina') {
+                productDetails.name = currentLang === 'es' ? 'Rollo de Piña' : 'Pineapple Roll';
+                productDetails.desc = currentLang === 'es' ? 'Exquisito rollo con relleno de piña caramelizada.' : 'Exquisite roll with caramelized pineapple filling.';
+                productDetails.img = ROLLO_PINA_IMG;
+                priceBase = data[productId];
+            } else if (productId === 'rompope') {
+                productDetails.name = currentLang === 'es' ? 'Rompope Artesanal (1 Litro)' : 'Artisanal Rompope (1 Liter)';
+                productDetails.desc = currentLang === 'es' ? 'Con la receta secreta de la casa, sabor nuez.' : 'With the secret house recipe, walnut flavor.';
+                productDetails.img = ROMPOPE_IMG;
+                priceBase = data[productId];
+            } else if (productId === 'cocadas') {
+                productDetails.name = currentLang === 'es' ? 'Cocadas Tradicionales (Paquete)' : 'Traditional Cocadas (Pack)';
+                productDetails.desc = currentLang === 'es' ? 'Dulce de coco suave, recién horneado.' : 'Soft coconut candy, freshly baked.';
+                productDetails.img = COCADAS_IMG;
+                priceBase = data[productId];
+            } else if (productId === 'ate-membrillo') {
+                productDetails.name = currentLang === 'es' ? 'Ate de Membrillo (200g)' : 'Quince Paste (200g)';
+                productDetails.desc = currentLang === 'es' ? 'Un clásico dulce de fruta, ideal para acompañar queso.' : 'A classic fruit candy, ideal to accompany cheese.';
+                productDetails.img = ATE_MEMBRILLO_IMG;
+                priceBase = data[productId];
+            } else if (productId === 'dulce-tejocote') {
+                productDetails.name = currentLang === 'es' ? 'Dulce de Tejocote (200g)' : 'Tejocote Candy (200g)';
+                productDetails.desc = currentLang === 'es' ? 'Dulce tradicional de tejocote, sabor único.' : 'Traditional tejocote candy, unique flavor.';
+                productDetails.img = DULCE_TEJOCOTE_IMG;
+                priceBase = data[productId];
+            } else if (productId === 'cajeta-artesanal') {
+                productDetails.name = currentLang === 'es' ? 'Cajeta Artesanal (500g)' : 'Artisanal Cajeta (500g)';
+                productDetails.desc = currentLang === 'es' ? 'Deliciosa cajeta de leche de cabra, elaborada tradicionalmente.' : 'Delicious goat milk cajeta, traditionally made.';
+                productDetails.img = CAJETA_ARTESANAL_IMG;
+                priceBase = data[productId];
+            } else if (productId === 'mermelada-guayaba') {
+                productDetails.name = currentLang === 'es' ? 'Mermelada de Guayaba (250g)' : 'Guava Jam (250g)';
+                productDetails.desc = currentLang === 'es' ? 'Mermelada casera con el auténtico sabor de la guayaba.' : 'Homemade jam with the authentic taste of guava.';
+                productDetails.img = MERMELADA_GUAYABA_IMG;
+                priceBase = data[productId];
+            } else {
+                console.error("Producto no reconocido:", productId);
+                return;
+            }
+
+            // Actualizar la vista de detalle
+            document.getElementById('product-detail-name').textContent = productDetails.name;
+            document.getElementById('product-detail-desc').textContent = productDetails.desc;
+            document.getElementById('product-detail-img').src = productDetails.img;
+
+            // Actualizar opciones de tamaño/precio (Solo para Rollos)
+            const sizeSelect = document.getElementById('size');
+            if (productId.includes('rollo')) {
+                sizeSelect.innerHTML = `
+                    <option value="s">${currentLang === 'es' ? 'Pequeño (250g)' : 'Small (250g)'} - $${priceBase} MXN</option>
+                    <option value="m" selected>${currentLang === 'es' ? 'Mediano (500g)' : 'Medium (500g)'} - $${priceBase + 50} MXN</option>
+                    <option value="l">${currentLang === 'es' ? 'Grande (1kg)' : 'Large (1kg)'} - $${priceBase + 100} MXN</option>
+                `;
+            } else {
+                sizeSelect.innerHTML = `<option value="m">${currentLang === 'es' ? 'Talla Única' : 'One Size'} - $${priceBase} MXN</option>`;
+            }
+
+            // Forzar cantidad a 1 al cargar el producto
+            document.getElementById('quantity').value = 1;
+            updateProductPrice();
+            showScreen('producto-detalle');
+        }
+
+        function updateProductPrice() {
+            // Función para recalcular el precio total
+            const sizeSelect = document.getElementById('size');
+            if (sizeSelect.options.length === 0) return; // Si no hay opciones, salir
+
+            const selectedOption = sizeSelect.options[sizeSelect.selectedIndex];
+            // Se asume que el precio está justo antes de "MXN"
+            const priceText = selectedOption.textContent.match(/\$([\d,]+)\s+MXN/);
+            
+            if (!priceText) {
+                console.error("No se pudo obtener el precio base del select.");
+                return;
+            }
+            
+            const basePrice = parseInt(priceText[1].replace(',', ''));
+            const quantity = parseInt(document.getElementById('quantity').value) || 1;
+            
+            const totalPrice = basePrice * quantity;
+            
+            document.getElementById('product-detail-price-display').innerHTML = 
+                `${currentLang === 'es' ? 'Precio Total Estimado' : 'Estimated Total Price'}: *$${totalPrice} MXN*`;
+        }
+        
+        function showHotelDetails(hotelId) {
+            const hotel = hotelData[hotelId];
+            if (!hotel) {
+                console.error(`Hotel con ID ${hotelId} no encontrado.`);
+                return;
+            }
+            
+            // Actualizar detalles
+            document.getElementById('hotel-detail-name').textContent = hotel.name;
+            document.getElementById('hotel-detail-desc').textContent = hotel.description;
+            document.getElementById('hotel-detail-img').src = hotel.img;
+            document.getElementById('hotel-location-btn').href = hotel.mapUrl;
+            
+            // Simulación de calificación (se mantiene fija para este ejemplo)
+            document.getElementById('hotel-detail-rating').innerHTML = '⭐⭐⭐⭐';
+            
+            // Listar habitaciones
+            const roomContainer = document.getElementById('room-list-container');
+            roomContainer.innerHTML = ''; // Limpiar
+            
+            hotel.rooms.forEach(room => {
+                const html = `
+                    <div class="room-card">
+                        <img src="${room.img}" alt="${room.type}">
+                        <div class="room-details">
+                            <h4>${room.type}</h4>
+                            <p style="font-size: 0.9em;">${room.desc}</p>
+                        </div>
+                        <div class="room-price-info">
+                            <span class="price">$${room.price} MXN</span><br>
+                            <span style="font-size: 0.8em; color: #666;">/ Noche</span>
+                            <button class="reserve-btn" onclick="showScreen('reserva-huesped')">
+                                Reservar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                roomContainer.innerHTML += html;
+            });
+
+            showScreen('hotel-detalle');
+        }
+        
+        function mostrarGuiaDestino() {
+            const select = document.getElementById('destino-select');
+            const destinoId = select.value;
+            const contenido = document.getElementById('offline-guide-content');
+            contenido.innerHTML = ''; // Limpiar
+
+            if (!destinoId) {
+                contenido.innerHTML = '<div class="offline-guide">Selecciona un destino en el menú superior para ver la guía paso a paso.</div>';
+                return;
+            }
+
+            const destino = guiasDestinos[destinoId];
+            if (!destino) {
+                contenido.innerHTML = `<div class="offline-guide">No hay guía disponible para ${destinoId}.</div>`;
+                return;
+            }
+
+            let html = `<div class="offline-guide">
+                <h3>${destino.nombre}</h3>
+                <p><strong>Dirección:</strong> ${destino.direccion}</p>
+                <h4>Desde la Plaza Principal:</h4>`;
+
+            // Pasos desde la Plaza Principal
+            if (destino.desdePlaza) {
+                destino.desdePlaza.forEach((paso, index) => {
+                    html += `
+                        <div class="direction-step">
+                            <div class="step-number">${index + 1}</div>
+                            <div class="step-content">
+                                <div>${paso.paso}</div>
+                                ${paso.referencia ? `<div class="landmark">Referencia: ${paso.referencia}</div>` : ''}
+                                <div class="distance">${paso.distancia}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                html += '<p>No disponible.</p>';
+            }
+            
+            // Pasos desde el Santuario (si existen)
+            if (destino.desdeSantuario) {
+                html += `<h4>Desde el Santuario:</h4>`;
+                destino.desdeSantuario.forEach((paso, index) => {
+                    html += `
+                        <div class="direction-step">
+                            <div class="step-number">${index + 1}</div>
+                            <div class="step-content">
+                                <div>${paso.paso}</div>
+                                ${paso.referencia ? `<div class="landmark">Referencia: ${paso.referencia}</div>` : ''}
+                                <div class="distance">${paso.distancia}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // Agregar referencias visuales
+            if (destino.referencias) {
+                html += `<h4>Referencias para identificar:</h4><ul>`;
+                destino.referencias.forEach(ref => {
+                    html += `<li>${ref}</li>`;
+                });
+                html += `</ul>`;
+            }
+            
+            html += `</div>`;
+            contenido.innerHTML = html;
+        }
+
+        function showOfflineGuide(event, destinationId) {
+             event.preventDefault(); // Evita que siga el enlace si lo tiene
+             showScreen('guia-offline');
+             document.getElementById('destino-select').value = destinationId;
+             mostrarGuiaDestino();
+        }
+
+        // --- ALMACENAMIENTO OFFLINE PARA DATOS ---
+        function setupOfflineStorage() {
+            // Guardar datos importantes en localStorage para acceso offline
+            if (!localStorage.getItem('talpaData')) {
+                const offlineData = {
+                    productos: productData,
+                    hoteles: hotelData,
+                    guias: guiasDestinos,
+                    ultimaActualizacion: new Date().toISOString()
+                };
+                localStorage.setItem('talpaData', JSON.stringify(offlineData));
+            }
+        }
+        
+        // --- SERVICE WORKER PARA FUNCIONALIDAD OFFLINE ---
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js')
+                .then(() => console.log('Service Worker registrado'))
+                .catch(() => console.log('Service Worker no compatible'));
+        }
+
+        // --- DETECCIÓN DE CONEXIÓN ---
+        function updateOnlineStatus() {
+            const indicator = document.getElementById('offline-indicator');
+            if (!navigator.onLine) {
+                indicator.style.display = 'block'; 
+                // Cambiar enlaces de mapas a la guía offline
+                document.querySelectorAll('.location-btn').forEach(btn => {
+                    // Si ya tiene un onclick personalizado (como el de san-jose), no lo sobrescribir
+                    if (!btn.hasAttribute('onclick') || btn.onclick.toString().includes('showOfflineGuide')) {
+                        if (btn.id === 'location-el-milagro') {
+                             btn.setAttribute('onclick', "showOfflineGuide(event, 'el-milagro')");
+                             btn.removeAttribute('href');
+                        } else if (btn.id === 'location-los-sanchez') {
+                             btn.setAttribute('onclick', "showOfflineGuide(event, 'los-sanchez')");
+                             btn.removeAttribute('href');
+                        }
+                    }
+                });
+                
+            } else {
+                indicator.style.display = 'none';
+                // Restablecer los enlaces de mapas si estaban modificados (si es necesario)
+                // Esto es complejo de hacer perfectamente, se asume que al cargar se restauran
+            }
+        }
+        
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+
+        // --- INICIALIZACIÓN ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializar la aplicación en el Dashboard
+            showScreen('dashboard');
+            setupOfflineStorage();
+            updateOnlineStatus();
+            loadDashboardLogo(); // Cargar el logo del dashboard
+            translateApp(currentLang); // Aplicar traducción inicial
+
+            // Precargar guías
+            showRomeriasProducts('el-milagro');
+            historyStack = ['dashboard']; 
+            document.getElementById('romeria-products-view').classList.remove('active');
+            document.getElementById('dashboard').classList.add('active');
+            
+            // Título de la cabecera del dashboard actualizado por translateApp
+            document.getElementById('header-title').textContent = screens['dashboard'].title; 
+        });
+    </script>
+    <script>
+        // INSTRUCCIÓN PARA LOGO EN ESQUINA SUPERIOR (PUNTO 3 DEL USUARIO)
+        // Se ha insertado la URL del logo proporcionada por el usuario.
+        updateHeaderLogo('https://tse1.mm.bing.net/th/id/OIP.YCBMw4xJXWPPTHquNdbQHaHa?cb=ucfimg2ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3'); 
+    </script>
+</body>
+</html>
